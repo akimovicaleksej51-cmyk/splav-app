@@ -331,7 +331,7 @@ let lastReport = 0;
 function reportNow() {
   const t = state.current; if (!isNative || !t) return;
   lastReport = Date.now();
-  Native.nowPlaying({ title: t.title, artist: t.artist, cover: t.cover || null, playing: isPlaying(), position: curTime(), duration: curDur() }).catch(() => {});
+  Native.nowPlaying({ title: t.title, artist: t.artist, cover: bigCover(t.cover) || null, playing: isPlaying(), position: curTime(), duration: curDur() }).catch(() => {});
 }
 setInterval(() => { if (isPlaying() && Date.now() - lastReport > 15000) reportNow(); }, 5000);
 

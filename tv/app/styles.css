@@ -328,3 +328,9 @@ body.has-now #nowbar { display: flex; }
 /* ---------- вместе ---------- */
 .tg-members { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.6rem; }
 .tg-members span { padding: .6rem 1.4rem; border-radius: 99rem; background: rgba(255,255,255,.08); font-size: 1.4rem; font-weight: 700; color: rgba(236,235,238,.8); }
+
+/* нижний ряд «Аккаунтов»: кнопки переносятся, версия отдельной строкой */
+.about { flex-wrap: wrap; gap: 1.4rem 1.6rem; }
+.about .btn { color: var(--bone); }
+.about .btn:focus { color: var(--obsidian); }
+.about > span { flex-basis: 100%; }
