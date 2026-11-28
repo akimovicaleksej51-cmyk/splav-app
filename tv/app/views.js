@@ -425,7 +425,7 @@ renderers.accounts = () => {
       <div class="acc-t"><b>${name}</b>${A[k] ? `<span class="ok">Подключено${A[k].name ? ': ' + esc(A[k].name) : ''}${A[k].offline ? ' (нет связи)' : ''}</span>` : `<span>${hint}</span>`}</div>
       ${A[k] ? `<button class="f btn" data-out="${k}">${ico('logout')}<span>Выйти</span></button>` : `<button class="f btn primary" data-in="${k}">Войти</button>`}</div>`).join('')}</div>
     <div class="note">Вход на телевизоре открывается в окне браузера: стрелки двигают курсор, «ОК» нажимает, «Назад» закрывает окно. Вход через Google там не работает — Google запрещает его во встроенных окнах, поэтому для SoundCloud удобнее вход с телефона.</div>
-    <div class="about" data-zone="about"><button class="f btn" id="aRefresh">${ico('refresh')}<span>Обновить музыку и чарт</span></button><button class="f btn" id="aUpd">Проверить новую версию</button><button class="f btn" id="aDream">Сплав — заставкой</button><span>Сплав для ТВ ${VERSION}</span></div>`;
+    <div class="about" data-zone="about"><button class="f btn" id="aRefresh">${ico('refresh')}<span>Обновить музыку и чарт</span></button><button class="f btn" id="aUpd">Проверить новую версию</button><button class="f btn" id="aDream">Сплав — заставкой</button><span>Сплав для ТВ ${VERSION} · браузер ${esc((/Chrome\/(\d+)/.exec(navigator.userAgent) || [])[1] ? 'Chrome ' + /Chrome\/(\d+)/.exec(navigator.userAgent)[1] : 'неизвестный')}</span></div>`;
   $$('[data-in]', el).forEach(b => b.onclick = () => login(b.dataset.in));
   $('#aPhone').onclick = () => openPhoneLogin(afterAccountChange);
   $$('[data-out]', el).forEach(b => b.onclick = async () => {

@@ -25,7 +25,17 @@ await esbuild.build({
   define: { 'process.platform': '"android"', 'process.pid': '1', '__dirname': '"/app"', 'process.env': '{}' },
   logLevel: 'warning',
 });
-for (const f of ['index.html', 'styles.css']) fs.copyFileSync(path.join(root, 'app', f), path.join(out, f));
+fs.copyFileSync(path.join(root, 'app', 'index.html'), path.join(out, 'index.html'));
+// Оформление переписываем на правила, которые понимает и старый встроенный браузер Android
+// (проекторы и старые телевизоры): без inset, color-mix и aspect-ratio — иначе фоны и окна
+// становились прозрачными и накладывались на экран.
+const sides = v => { const p = v.trim().split(/\s+/); const [t, r = t, b = t, l = r] = p; return `top: ${t}; right: ${r}; bottom: ${b}; left: ${l}`; };
+let css = fs.readFileSync(path.join(root, 'app', 'styles.css'), 'utf8')
+  .replace(/(^|[;{\s])inset:\s*([^;}]+)/g, (_, pre, v) => pre + sides(v))
+  .replace(/color-mix\(in srgb,\s*var\(--accent\)\s*(\d+)%,\s*transparent\)/g, (_, n) => `rgba(var(--accent-rgb), ${(+n / 100).toFixed(2)})`);
+if (/color-mix|\binset:/.test(css)) throw new Error('В оформлении остались правила, которых нет в старых браузерах');
+css += `\n/* старые браузеры без aspect-ratio */\n@supports not (aspect-ratio: 1) { .pl-grid .tc-cv { height: 0; padding-top: 100%; } }\n`;
+fs.writeFileSync(path.join(out, 'styles.css'), css);
 const fonts = path.join(root, '..', 'src', 'renderer', 'fonts');
 for (const f of fs.readdirSync(fonts)) fs.copyFileSync(path.join(fonts, f), path.join(out, 'fonts', f));
 console.log('www готов');

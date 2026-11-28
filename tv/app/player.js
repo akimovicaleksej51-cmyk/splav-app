@@ -312,6 +312,7 @@ export function renderNow() {
       if (!c || state.current !== t) return;
       const rgb = `rgb(${c.join(',')})`;
       document.documentElement.style.setProperty('--accent', rgb);
+      document.documentElement.style.setProperty('--accent-rgb', c.join(','));
       // живой фон — мягкие пятна цвета обложки, новый плавно проявляется поверх старого
       const amb = $('#ambient'); if (!amb) return;
       const layer = document.createElement('i');
