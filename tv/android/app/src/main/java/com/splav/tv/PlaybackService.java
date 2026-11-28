@@ -35,6 +35,8 @@ public class PlaybackService extends Service {
     private Bitmap cover;
 
     private static PlaybackService instance;
+    // что играет сейчас — это показывает системная заставка Сплава
+    static volatile String nowTitle, nowArtist; static volatile boolean nowPlaying; static volatile Bitmap nowCover;
 
     /** Обновить карточку «Сейчас играет». Служба запускается один раз, пока Сплав на экране,
      *  а дальше обновляется напрямую: из фона Android не даёт запускать её заново */
@@ -92,7 +94,8 @@ public class PlaybackService extends Service {
         long pos = intent != null ? intent.getLongExtra("position", 0) : 0;
         long dur = intent != null ? intent.getLongExtra("duration", 0) : 0;
 
-        if (url != null && !url.equals(coverUrl)) { coverUrl = url; cover = null; loadCover(url, title, artist, dur); }
+        if (url != null && !url.equals(coverUrl)) { coverUrl = url; cover = null; nowCover = null; loadCover(url, title, artist, dur); }
+        nowTitle = title; nowArtist = artist; nowPlaying = playing;
         session.setMetadata(meta(title, artist, dur));
         long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
             | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_STOP;
@@ -124,6 +127,7 @@ public class PlaybackService extends Service {
                 Bitmap b = BitmapFactory.decodeStream(c.getInputStream());
                 if (b == null || !url.equals(coverUrl)) return;
                 cover = Bitmap.createScaledBitmap(b, 320, 320, true);
+                nowCover = Bitmap.createScaledBitmap(b, 640, 640, true);
                 session.setMetadata(meta(title, artist, dur));
             } catch (Exception ignored) {}
         }).start();
@@ -144,7 +148,7 @@ public class PlaybackService extends Service {
 
     @Override
     public void onDestroy() {
-        instance = null;
+        instance = null; nowPlaying = false;
         session.setActive(false);
         session.release();
         super.onDestroy();

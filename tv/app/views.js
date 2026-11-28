@@ -1,5 +1,6 @@
 // Экраны телевизора: Главная (волна, чарт, новинки, жанры), Чарт, Моя музыка, Поиск, Аккаунты, альбомы
 import { API } from '../../mobile/app/api.js';
+import { Native } from '../../mobile/core/native.js';
 import { $, $$, esc, cssUrl, bigCover, key, ico, toast, state, plural, SOURCE, focus, focusFirst, remember, menu, ask } from './lib.js';
 import { updateBanner, checkUpdates, VERSION } from './update.js';
 import { openPhoneLogin } from './phonelogin.js';
@@ -424,7 +425,7 @@ renderers.accounts = () => {
       <div class="acc-t"><b>${name}</b>${A[k] ? `<span class="ok">Подключено${A[k].name ? ': ' + esc(A[k].name) : ''}${A[k].offline ? ' (нет связи)' : ''}</span>` : `<span>${hint}</span>`}</div>
       ${A[k] ? `<button class="f btn" data-out="${k}">${ico('logout')}<span>Выйти</span></button>` : `<button class="f btn primary" data-in="${k}">Войти</button>`}</div>`).join('')}</div>
     <div class="note">Вход на телевизоре открывается в окне браузера: стрелки двигают курсор, «ОК» нажимает, «Назад» закрывает окно. Вход через Google там не работает — Google запрещает его во встроенных окнах, поэтому для SoundCloud удобнее вход с телефона.</div>
-    <div class="about" data-zone="about"><button class="f btn" id="aRefresh">${ico('refresh')}<span>Обновить музыку и чарт</span></button><button class="f btn" id="aUpd">Проверить новую версию</button><span>Сплав для ТВ ${VERSION}</span></div>`;
+    <div class="about" data-zone="about"><button class="f btn" id="aRefresh">${ico('refresh')}<span>Обновить музыку и чарт</span></button><button class="f btn" id="aUpd">Проверить новую версию</button><button class="f btn" id="aDream">Сплав — заставкой</button><span>Сплав для ТВ ${VERSION}</span></div>`;
   $$('[data-in]', el).forEach(b => b.onclick = () => login(b.dataset.in));
   $('#aPhone').onclick = () => openPhoneLogin(afterAccountChange);
   $$('[data-out]', el).forEach(b => b.onclick = async () => {
@@ -433,6 +434,11 @@ renderers.accounts = () => {
   });
   $('#aRefresh').onclick = async () => { toast('Обновляем…'); resetDiscover(); await Promise.all([loadLikes(), API.discover({ artists: [], force: true }).then(d => { disc.data = d; }).catch(() => {})]); toast('Готово'); };
   $('#aUpd').onclick = () => { toast('Проверяем…'); checkUpdates(true); };
+  // системная заставка телевизора или проектора: выбрать в ней Сплав
+  $('#aDream').onclick = async () => {
+    try { const r = await Native.openDreamSettings(); toast(r && r.exact ? 'Выберите «Сплав» в списке заставок' : 'Найдите раздел «Заставка» и выберите в нём «Сплав»'); }
+    catch { toast('На этом устройстве нет настроек заставки'); }
+  };
 };
 async function afterAccountChange() {
   resetDiscover();

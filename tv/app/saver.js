@@ -1,4 +1,4 @@
-// Заставка: пока играет музыка, экран не гаснет, а через 3 минуты без нажатий
+// Заставка: пока играет музыка, экран не гаснет, а через 2 минуты без нажатий
 // показывается большая обложка, часы и текущая строка песни. Картинка медленно
 // плывёт по экрану, чтобы телевизор не выгорал. Любая кнопка пульта её убирает.
 import { API } from '../../mobile/app/api.js';
@@ -6,7 +6,7 @@ import { Native, isNative } from '../../mobile/core/native.js';
 import { $, esc, cssUrl, bigCover, key, state } from './lib.js';
 import { isPlaying, curTime } from './player.js';
 
-const IDLE = 3 * 60e3;
+const IDLE = 2 * 60e3;
 const el = document.createElement('div');
 el.id = 'saver';
 el.innerHTML = `<div class="sv-move"><div class="sv-cv" id="svCv"></div><div class="sv-t"><div class="sv-clock" id="svClock"></div><b id="svTitle"></b><span id="svArtist"></span><div class="sv-ly" id="svLy"></div></div></div>`;

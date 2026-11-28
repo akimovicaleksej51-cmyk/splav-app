@@ -33,6 +33,18 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- Сплав как системная заставка: обложка играющего трека, название и часы -->
+        <service
+            android:name=".SplavDream"
+            android:exported="true"
+            android:label="Сплав"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -53,6 +65,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- экран не гаснет, пока играет музыка -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!-- телевизор: пульт вместо экрана, приложение видно в лаунчере Android TV и Google TV -->
     <uses-feature android:name="android.software.leanback" android:required="false" />

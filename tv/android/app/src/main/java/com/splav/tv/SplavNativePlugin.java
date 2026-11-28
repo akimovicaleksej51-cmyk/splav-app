@@ -297,15 +297,47 @@ public class SplavNativePlugin extends Plugin {
     @PluginMethod
     public void stopPlayback(PluginCall call) { PlaybackService.stop(getContext()); call.resolve(); }
 
-    /** Пока играет музыка, экран телевизора не гаснет (заставку показывает сам Сплав) */
+    /**
+     * Пока играет музыка, экран не гаснет и системная заставка не включается (заставку показывает сам Сплав).
+     * Некоторые проекторы не слушают один флаг окна, поэтому держим экран тремя способами сразу.
+     */
+    private android.os.PowerManager.WakeLock screenLock;
+    @SuppressWarnings("deprecation")
     @PluginMethod
     public void keepAwake(PluginCall call) {
         boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
         getActivity().runOnUiThread(() -> {
             if (on) getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            if (getBridge().getWebView() != null) getBridge().getWebView().setKeepScreenOn(on);
+            try {
+                if (on && screenLock == null) {
+                    android.os.PowerManager pm = (android.os.PowerManager) getContext().getSystemService(android.content.Context.POWER_SERVICE);
+                    screenLock = pm.newWakeLock(android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK | android.os.PowerManager.ON_AFTER_RELEASE, "splav:music");
+                    screenLock.acquire(4 * 60 * 60 * 1000L);   // на всякий случай не дольше 4 часов подряд
+                } else if (!on && screenLock != null) {
+                    if (screenLock.isHeld()) screenLock.release();
+                    screenLock = null;
+                }
+            } catch (Exception ignored) {}
             call.resolve();
         });
+    }
+
+    /** Открыть системные настройки заставки, чтобы выбрать в них Сплав */
+    @PluginMethod
+    public void openDreamSettings(PluginCall call) {
+        String[] actions = { android.provider.Settings.ACTION_DREAM_SETTINGS, "android.settings.SCREENSAVER_SETTINGS", android.provider.Settings.ACTION_DISPLAY_SETTINGS, android.provider.Settings.ACTION_SETTINGS };
+        for (String a : actions) {
+            try {
+                Intent i = new Intent(a); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                if (i.resolveActivity(getContext().getPackageManager()) == null) continue;
+                getActivity().startActivity(i);
+                JSObject o = new JSObject(); o.put("exact", a.equals(actions[0]) || a.equals(actions[1])); call.resolve(o);
+                return;
+            } catch (Exception ignored) {}
+        }
+        call.reject("Не нашлось настроек заставки");
     }
 
     /** На iPhone настраивает экран блокировки; на телевизоре медиакнопки ловит MainActivity */
