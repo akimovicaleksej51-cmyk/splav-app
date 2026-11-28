@@ -10,6 +10,7 @@
   --bone: #ecebee; --fog: #8a8894; --smoke: #55545f;
   --blood: #b51d30; --blood-hi: #d12a3f;
   --accent: #b51d30;
+  --accent-rgb: 181, 29, 48;
   --display: "Unbounded", sans-serif; --ui: "Manrope", sans-serif;
   --ease: cubic-bezier(.2,.8,.2,1);
   /* безопасные поля: края экрана телевизор может обрезать */
