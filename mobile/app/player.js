@@ -84,8 +84,8 @@ function flushListen() {
 
 /* ---------- движок ---------- */
 let playToken = 0;
-const pre = { key: null, el: null, at: 0, busy: false };
-function dropPrefetch() { if (pre.el && pre.el !== audio) { pre.el.removeAttribute('src'); pre.el.load(); } pre.key = null; pre.el = null; }
+const pre = { key: null, el: null, url: null, at: 0, busy: false };
+function dropPrefetch() { if (pre.el && pre.el !== audio) { pre.el.removeAttribute('src'); pre.el.load(); } pre.key = null; pre.el = null; pre.url = null; }
 // заранее получаем ссылку на следующий трек и начинаем его грузить
 async function prefetchNext() {
   if (pre.busy || room.role === 'guest') return;
@@ -95,8 +95,10 @@ async function prefetchNext() {
   try {
     const { url } = await API.stream(t);
     if (state.queue[state.qi + 1] !== t) return;
-    const el = spareDeck(); el.src = url; el.load();
-    Object.assign(pre, { key: k, el, at: Date.now() });
+    // с выключенным экраном только запоминаем ссылку: второй проигрыватель iPhone в фоне запустить не даст
+    let el = null;
+    if (!document.hidden) { el = spareDeck(); el.src = url; el.load(); }
+    Object.assign(pre, { key: k, el, url, at: Date.now() });
   } catch { pre.key = null; }
   finally { pre.busy = false; }
 }
@@ -110,8 +112,16 @@ export async function playTrack(t) {
   const token = ++playToken;
   flushListen();
   listen.track = t; state.current = t; retried = false;
-  // следующий трек уже загружен — переключаемся сразу, без ожидания сети (важно в фоне)
-  if (pre.key === key(t) && pre.el && Date.now() - pre.at < 8 * 60e3) {
+  const fresh = pre.key === key(t) && Date.now() - pre.at < 8 * 60e3;
+  // Экран выключен: iPhone разрешает продолжать звук только тому проигрывателю, что уже играл.
+  // Поэтому в фоне следующий трек ставим в него же — по заранее полученной ссылке, без ожидания сети.
+  if (document.hidden && fresh && pre.url) {
+    const url = pre.url; dropPrefetch(); renderNow();
+    try { audio.src = url; userPaused = false; audio.playbackRate = 1; await audio.play(); afterStart(t); return; }
+    catch (e) { if (token !== playToken) return; if (e && e.name === 'NotAllowedError') { sysPausedAt = Date.now(); syncPlaying(); return; } }
+  }
+  // следующий трек уже загружен во второй проигрыватель — переключаемся сразу
+  if (fresh && pre.el) {
     const old = audio, el = pre.el; pre.key = null; pre.el = null;
     audio = el; audio.playbackRate = 1; userPaused = false;
     old.pause(); old.removeAttribute('src'); old.load();
