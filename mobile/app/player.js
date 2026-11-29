@@ -271,6 +271,7 @@ function renderLikeState() {
   const on = !!(state.current && state.liked.has(key(state.current)));
   const b = $('#plLike'); if (b) { b.classList.toggle('on', on); }
   const w = $('#wvLike'); if (w) w.classList.toggle('on', on);
+  const m = $('#miniLike'); if (m) { m.classList.toggle('on', on); m.classList.toggle('hidden', !state.current || state.current.source === 'local'); }
 }
 
 /* ---------- мини-плеер ---------- */
@@ -278,6 +279,9 @@ const mini = $('#mini');
 $('#miniPlay').onclick = e => { e.stopPropagation(); togglePlay(); };
 $('#miniNext').onclick = e => { e.stopPropagation(); haptic(); next(true); };
 $('#miniNext').innerHTML = ico('next');
+// сердечко на мини-плеере: добавить играющий трек в «Мою музыку», не открывая плеер
+$('#miniLike').innerHTML = ico('heart');
+$('#miniLike').onclick = e => { e.stopPropagation(); const b = e.currentTarget; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); toggleLike(state.current); };
 // мини-плеер: свайп влево — следующий трек, вправо — предыдущий, вверх — открыть плеер
 {
   let x0 = null, y0 = 0, dx = 0, axis = null, t0 = 0;
