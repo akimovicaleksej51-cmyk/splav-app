@@ -366,9 +366,16 @@ handle('state', async () => {
     // вход забываем, только если SoundCloud прямо отказал; при сбое сети вход остаётся
     try { const me = await sc('/me'); scUserId = me.id; st.sc = { name: me.username }; if (config.scName !== me.username) { config.scName = me.username; saveConfig(); } }
     catch (e) {
-      // SoundCloud прямо отказал — вход устарел: забываем его, чтобы не ошибаться при каждом запуске
-      if (/SoundCloud: (401|403)/.test(e.message)) { st.sc = null; config.scToken = null; scUserId = null; saveConfig(); st.scExpired = true; }
-      else st.sc = { name: config.scName || 'SoundCloud', offline: true };
+      // Вход забываем, только если SoundCloud дважды подряд, с паузой, ответил 401 («не авторизован»).
+      // Разовый отказ или 403 бывают и при временных сбоях — тогда вход сохраняем.
+      let expired = /SoundCloud: 401/.test(e.message);
+      if (expired) {
+        await new Promise(r => setTimeout(r, 2000));
+        try { const me = await sc('/me'); scUserId = me.id; st.sc = { name: me.username }; expired = false; }
+        catch (e2) { expired = /SoundCloud: 401/.test(e2.message); }
+      }
+      if (expired) { st.sc = null; config.scToken = null; scUserId = null; saveConfig(); st.scExpired = true; }
+      else if (!st.sc) st.sc = { name: config.scName || 'SoundCloud', offline: true };
     }
   }
   if (config.zvToken) {
@@ -426,7 +433,7 @@ handle('likes', async () => {
       next = r.next_href; q = {}; pages++;
     }
     remember(out.sc);
-  })().catch(e => { out.scError = /SoundCloud: (401|403)/.test(e.message) ? 'вход устарел, войдите заново в профиле' : e.message.replace(/^SoundCloud: /, ''); }));
+  })().catch(e => { out.scError = /SoundCloud: 401/.test(e.message) ? 'вход устарел, войдите заново в профиле' : 'временно недоступен, попробуйте позже'; }));
   if (config.zvToken) jobs.push(zvLikes().then(l => { out.zv = l; }).catch(e => { out.zvError = e.message; }));
   if (process.platform === 'darwin' && config.prefs.appleMusic) jobs.push(amLibrary().then(l => { out.am = l; }).catch(e => { out.amError = e.message; }));
   jobs.push(localTracks().then(l => { out.local = l; }).catch(() => {}));
