@@ -88,7 +88,7 @@ const pre = { key: null, el: null, url: null, at: 0, busy: false };
 function dropPrefetch() { if (pre.el && pre.el !== audio) { pre.el.removeAttribute('src'); pre.el.load(); } pre.key = null; pre.el = null; pre.url = null; }
 // заранее получаем ссылку на следующий трек и начинаем его грузить
 async function prefetchNext() {
-  if (pre.busy || room.role === 'guest') return;
+  if (pre.busy || room.role === 'guest' || repeatOne) return;
   const t = state.queue[state.qi + 1]; if (!t || t.locked || t.available === false) return;
   const k = key(t); if (pre.key === k && Date.now() - pre.at < 8 * 60e3) return;
   pre.busy = true;
@@ -174,6 +174,8 @@ export function togglePlay() {
 
 onDeck('ended', () => {
   if (state.mode === 'wave' && state.current) API.waveFeedback({ type: 'trackFinished', track: state.current, played: curDur() }).catch(() => {});
+  // повтор трека: тот же трек с начала, в том же проигрывателе (так работает и с выключенным экраном)
+  if (repeatOne && state.current && room.role !== 'guest') { flushListen(); listen.track = state.current; audio.currentTime = 0; audio.play().catch(() => {}); if (room.role === 'host') roomPublish(true); return; }
   next(false);
 });
 onDeck('timeupdate', () => {
@@ -361,6 +363,7 @@ P.innerHTML = `
       <button id="plLyr" aria-label="Текст песни">${ico('lyrics')}</button>
       <button id="plSend" aria-label="Отправить другу">${ico('send')}</button>
       <button id="plRoom" aria-label="Слушать вместе">${ico('people')}</button>
+      <button id="plRepeat" aria-label="Повтор трека">${ico('repeat')}</button>
       <button id="plQueue" aria-label="Очередь">${ico('queue')}</button>
     </div>
   </div>`;
@@ -381,6 +384,15 @@ $('#plWave').onclick = () => state.current && startStation(stationFromTrack(stat
 $('#plArtist').onclick = () => { const t = state.current; if (!t) return; const a = t.artists && t.artists[0]; if (a && (a.source === 'ya' || a.source === 'sc')) { closePlayer(); openArtist(a.source, a.id, a.name); } };
 $('#plMore').onclick = () => state.current && trackMenu(state.current, { inPlayer: true });
 $('#plQueue').onclick = openQueue;
+// повтор трека: включается и выключается кнопкой, выбор запоминается
+export let repeatOne = (() => { try { return localStorage.getItem('splav.repeat') === '1'; } catch { return false; } })();
+function renderRepeat() { const b = $('#plRepeat'); if (b) b.classList.toggle('on', repeatOne); }
+$('#plRepeat').onclick = () => {
+  repeatOne = !repeatOne; haptic();
+  try { localStorage.setItem('splav.repeat', repeatOne ? '1' : '0'); } catch {}
+  renderRepeat(); toast(repeatOne ? 'Повтор трека включён' : 'Повтор выключен');
+};
+renderRepeat();
 $('#plLyr').onclick = toggleLyrics;
 $('#plSend').onclick = async () => { if (!state.current) return; const { pickFriend } = await import('./together.js'); pickFriend(state.current); };
 $('#plRoom').onclick = async () => { closePlayer(); const { showTab } = await import('./lib.js'); showTab('together'); };

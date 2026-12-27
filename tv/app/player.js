@@ -51,7 +51,7 @@ export function seekTo(sec) { try { audio.currentTime = Math.max(0, Math.min(sec
 const pre = { key: null, deck: null, at: 0, busy: false };
 function dropPrefetch() { if (pre.deck && pre.deck !== audio) unload(pre.deck); pre.key = null; pre.deck = null; }
 async function prefetchNext() {
-  if (pre.busy || state.roomRole === 'guest') return;
+  if (pre.busy || state.roomRole === 'guest' || repeatOne) return;
   const t = state.queue[state.qi + 1]; if (!t || t.locked || t.available === false) return;
   const k = key(t); if (pre.key === k && Date.now() - pre.at < 8 * 60e3) return;
   pre.busy = true;
@@ -143,6 +143,8 @@ export function togglePlay() {
 
 onDeck('ended', () => {
   if (state.mode === 'wave' && state.current) API.waveFeedback({ type: 'trackFinished', track: state.current, played: curDur() }).catch(() => {});
+  // повтор трека: тот же трек с начала
+  if (repeatOne && state.current && state.roomRole !== 'guest') { flushListen(); listen.track = state.current; audio.currentTime = 0; audio.play().catch(() => {}); return; }
   next(false);
 });
 onDeck('timeupdate', () => {
@@ -253,6 +255,7 @@ P.innerHTML = `
       </div>
       <div class="pl-extra" data-zone="plx" data-first>
         <button class="f c-pill" id="plLyr">${ico('lyrics')}<span>Текст</span></button>
+        <button class="f c-pill" id="plRepeat">${ico('repeat')}<span>Повтор</span></button>
         <button class="f c-pill" id="plWave">${ico('radio')}<span>Волна по треку</span></button>
       </div>
       <div class="pl-hint" id="plHint">Влево и вправо на полосе — перемотка</div>
@@ -277,6 +280,11 @@ $('#plLike').onclick = () => toggleLike(state.current);
 $('#plDislike').onclick = () => state.current && dislike(state.current);
 $('#plWave').onclick = () => { if (!state.current) return; const st = stationFromTrack(state.current); toast('Включаем волну ' + st.label); startWave(st); };
 $('#plLyr').onclick = toggleLyrics;
+// повтор трека, выбор запоминается
+export let repeatOne = (() => { try { return localStorage.getItem('splav.repeat') === '1'; } catch { return false; } })();
+function renderRepeat() { const b = $('#plRepeat'); if (b) b.classList.toggle('on', repeatOne); }
+$('#plRepeat').onclick = () => { repeatOne = !repeatOne; try { localStorage.setItem('splav.repeat', repeatOne ? '1' : '0'); } catch {} renderRepeat(); toast(repeatOne ? 'Повтор трека включён' : 'Повтор выключен'); };
+renderRepeat();
 // полоса перемотки тоже получает фокус: влево/вправо — на 10 секунд
 const plBar = $('#plBar'); plBar.classList.add('f'); plBar.tabIndex = 0;
 plBar.addEventListener('keydown', e => {

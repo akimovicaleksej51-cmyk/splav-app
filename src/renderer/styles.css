@@ -178,6 +178,7 @@ h1 { font-size: 96px; }
 .p-center { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .p-controls { display: flex; align-items: center; gap: 18px; }
 .p-controls .ibtn svg { fill: currentColor; }
+.p-controls .p-repeat svg, .p-controls .p-repeat.on svg { fill: none; animation: none; }
 .p-play { width: 40px; height: 40px; border-radius: 50%; background: var(--bone); color: var(--obsidian); display: grid; place-items: center; transition: transform .2s var(--ease); }
 .p-play:hover { transform: scale(1.07); } .p-play:active { transform: scale(.94); }
 .p-play svg { fill: currentColor; stroke: none; width: 17px; height: 17px; }
