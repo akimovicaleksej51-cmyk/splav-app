@@ -243,8 +243,12 @@ function onEnded(e) {
   if (state.mode === 'wave' && state.current) API.waveFeedback({ type: 'trackFinished', track: state.current, played: audio.duration }).catch(() => {});
   if (sleepStopsAfterCurrent()) { flushListen(); sleepFire(); return; }
   xfading = false;
+  // повтор трека: тот же трек с начала
+  if (repeatOne && state.current && room.role !== 'guest') { audio.currentTime = 0; audio.play().catch(() => {}); return; }
   next(false);
 }
+// повтор трека — кнопка справа от «Дальше», выбор запоминается
+let repeatOne = (() => { try { return localStorage.getItem('splav.repeat') === '1'; } catch { return false; } })();
 function onTime(e) {
   if (e.target !== audio) return;
   if (am.active) return;
@@ -255,7 +259,7 @@ function onTime(e) {
   const dt = c - listen.lastT; if (dt > 0 && dt < 2) listen.secs += dt; listen.lastT = c;
   // кроссфейд
   const X = state.prefs.crossfade;
-  if (X > 0 && fx.ctx && !xfading && d > X * 2 + 5 && d - c <= X && !audio.paused && !sleepStopsAfterCurrent()
+  if (X > 0 && fx.ctx && !xfading && !repeatOne && d > X * 2 + 5 && d - c <= X && !audio.paused && !sleepStopsAfterCurrent()
       && (state.qi + 1 < state.queue.length || state.mode === 'wave')) {
     xfading = true;
     if (state.mode === 'wave' && state.current) API.waveFeedback({ type: 'trackFinished', track: state.current, played: c }).catch(() => {});
@@ -278,6 +282,13 @@ $('#pVol').addEventListener('change', e => API.setVolume(+e.target.value));
 $('#pPlay').addEventListener('click', togglePlay);
 $('#pNext').addEventListener('click', () => next(true));
 $('#pPrev').addEventListener('click', prev);
+$('#pRepeat').classList.toggle('on', repeatOne);
+$('#pRepeat').addEventListener('click', () => {
+  repeatOne = !repeatOne;
+  try { localStorage.setItem('splav.repeat', repeatOne ? '1' : '0'); } catch {}
+  $('#pRepeat').classList.toggle('on', repeatOne);
+  toast(repeatOne ? 'Повтор трека включён' : 'Повтор выключен');
+});
 $('#pLike').addEventListener('click', () => state.current && toggleLike(state.current));
 $('#pDislike').addEventListener('click', async () => {
   const t = state.current; if (!t) return;

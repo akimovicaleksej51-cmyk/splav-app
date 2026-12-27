@@ -40,6 +40,7 @@ const P = {
   close: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',
   lyrics: '<path d="M4 6h11M4 10.5h11M4 15h6"/><path d="M15.5 19.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm2-2V9.5l3-1"/>',
   queue: '<path d="M4 6h12M4 11h12M4 16h7"/><path d="m15 14 5 3-5 3z" fill="currentColor"/>',
+  repeat: '<path d="M17 2.5l3.5 3.5-3.5 3.5"/><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5"/><path d="M7 21.5L3.5 18 7 14.5"/><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/><path d="M11 10.5l1.4-1v5"/>',
   send: '<path d="M20.5 3.5 3.5 10.6l6.6 2.8 2.8 6.6z"/><path d="m10.1 13.4 4.6-4.6"/>',
   next1: '<path d="M4 7h10M4 12h10M4 17h6"/><path d="M17 14v6M14 17h6"/>',
   addq: '<path d="M4 7h16M4 12h16M4 17h9"/>',

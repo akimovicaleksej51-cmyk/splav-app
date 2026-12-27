@@ -38,6 +38,7 @@ const P = {
   refresh: '<path d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/>',
   chart: '<path d="M5 20v-7M12 20V5M19 20v-10"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  repeat: '<path d="M17 2.5l3.5 3.5-3.5 3.5"/><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5"/><path d="M7 21.5L3.5 18 7 14.5"/><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/><path d="M11 10.5l1.4-1v5"/>',
   trash: '<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>',
   people: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3 2.9-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M15.5 14.6c2.6-.2 4.4 1.3 5 4.4"/>',
   list: '<path d="M4 6h11M4 10.5h11M4 15h7"/><path d="M17 13v7M13.5 16.5h7"/>',
